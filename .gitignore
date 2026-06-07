@@ -1,0 +1,18 @@
+# Python virtual envs + caches
+**/venv/
+**/.venv/
+**/__pycache__/
+*.pyc
+
+# Flutter build artifacts
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Secrets
+**/.env
+**/firebase_admin.json
+
+# Misc
+*.log

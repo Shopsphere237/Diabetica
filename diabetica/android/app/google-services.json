@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "698498394310",
+    "project_id": "diabetica-9637f",
+    "storage_bucket": "diabetica-9637f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:698498394310:android:07575b562909b4599b4fc7",
+        "android_client_info": {
+          "package_name": "com.example.diabetica"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKXYVrLheymdcprCv7x3oy995SYslb2Jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

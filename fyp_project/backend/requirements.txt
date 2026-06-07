@@ -1,0 +1,17 @@
+fastapi==0.110.0
+uvicorn==0.29.0
+pymongo==4.6.1
+certifi
+requests
+python-dotenv==1.0.1
+passlib[bcrypt]==1.7.4
+python-jose==3.3.0
+python-multipart==0.0.9
+firebase-admin==6.5.0
+bcrypt==3.2.2
+email-validator==2.1.1
+tensorflow==2.19.0
+Pillow
+numpy
+h5py
+scikit-learn==1.6.1
