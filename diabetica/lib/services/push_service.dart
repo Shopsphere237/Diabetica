@@ -9,6 +9,10 @@ class PushService {
 
   /// Called once at app startup. Requests permission and wires up handlers.
   static Future<void> init() async {
+    // Web FCM needs a service worker + VAPID key not wired up here; skip so the
+    // app still boots on Chrome. Native (Android) keeps full push handling.
+    if (kIsWeb) return;
+
     await _fm.requestPermission(alert: true, badge: true, sound: true);
 
     // Foreground messages — log; the in-app Notifications screen reads Firestore.
@@ -20,6 +24,7 @@ class PushService {
 
   /// Save this device's FCM token under the user's doc. Call after login/signup.
   static Future<void> registerTokenForCurrentUser() async {
+    if (kIsWeb) return; // no service worker / VAPID key wired up for web FCM
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {

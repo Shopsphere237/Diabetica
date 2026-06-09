@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'dart:io';
+import 'file_image_provider.dart';
 
 class PlatformImage extends StatelessWidget {
   final dynamic imageSource;
@@ -18,32 +17,21 @@ class PlatformImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      if (imageSource != null) {
-        return Image.network(
-          imageSource.path,
-          fit: fit,
-          width: width,
-          height: height,
-          errorBuilder: (context, error, stackTrace) {
-            return Container(
-              width: width,
-              height: height,
-              color: Colors.grey[300],
-              child: const Icon(Icons.error, color: Colors.red),
-            );
-          },
-        );
-      }
-    } else {
-      if (imageSource != null) {
-        return Image.file(
-          imageSource is File ? imageSource : File(imageSource.path),
-          fit: fit,
-          width: width,
-          height: height,
-        );
-      }
+    if (imageSource != null) {
+      return Image(
+        image: fileImageProvider(imageSource.path),
+        fit: fit,
+        width: width,
+        height: height,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: width,
+            height: height,
+            color: Colors.grey[300],
+            child: const Icon(Icons.error, color: Colors.red),
+          );
+        },
+      );
     }
 
     return Container(

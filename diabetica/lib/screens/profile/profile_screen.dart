@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:convert';
+import 'package:diabetica/utils/file_image_provider.dart';
 import 'package:diabetica/screens/About.dart';
 import 'package:diabetica/screens/Medicalhistory.dart';
 import 'package:diabetica/screens/Personal%20information.dart';
@@ -9,7 +9,6 @@ import 'package:diabetica/screens/home/notificationScreen.dart';
 import 'package:diabetica/screens/language.dart';
 import 'package:diabetica/screens/privacy&security.dart';
 import 'package:diabetica/screens/terms&conditions.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/theme/app_theme.dart';
@@ -65,9 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   ImageProvider? _avatarImage() {
     if (_imageFile != null) {
-      return kIsWeb
-          ? NetworkImage(_imageFile!.path)
-          : FileImage(File(_imageFile!.path)) as ImageProvider;
+      return fileImageProvider(_imageFile!.path);
     }
     if (_photoBase64.isNotEmpty) {
       try {
