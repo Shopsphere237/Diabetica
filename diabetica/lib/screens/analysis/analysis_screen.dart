@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../services/api_service.dart';
 import '../../widgets/custom_button.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -18,7 +19,6 @@ class AnalysisScreen extends StatefulWidget {
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
   XFile? _selectedImage;
-  final ImagePicker _picker = ImagePicker();
   bool _isAnalyzing = false;
 
   // Only TIF images, 5 MB or smaller, are accepted for analysis.
@@ -52,15 +52,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
               title: const Text('Select from files & gallery'),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.camera_alt, color: AppTheme.primaryColor),
-              title: const Text('Take image right now'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _pickImage(ImageSource.camera);
+                _pickFromFiles();
               },
             ),
             ListTile(
@@ -75,12 +67,38 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     );
   }
 
-  /// Pick an image then enforce TIF-only + 5 MB limit before accepting it.
-  Future<void> _pickImage(ImageSource source) async {
-    // No imageQuality: re-encoding would convert the file away from TIF.
-    final XFile? image = await _picker.pickImage(source: source);
-    if (image == null) return;
+  /// Browse Files/gallery via the system document picker, filtered to TIF.
+  /// image_picker's gallery can't list .tif on Android (not a displayable
+  /// MIME type), so file_picker is used for this path.
+  Future<void> _pickFromFiles() async {
+    final FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['tif', 'tiff'],
+      withData: kIsWeb, // web has no file path; we need the bytes
+    );
+    if (result == null || result.files.isEmpty) return;
+    final picked = result.files.single;
 
+    final XFile image;
+    if (kIsWeb) {
+      if (picked.bytes == null) {
+        _showError('Could not read the selected file.');
+        return;
+      }
+      image = XFile.fromData(picked.bytes!, name: picked.name);
+    } else {
+      if (picked.path == null) {
+        _showError('Could not read the selected file.');
+        return;
+      }
+      image = XFile(picked.path!, name: picked.name);
+    }
+
+    await _acceptImage(image);
+  }
+
+  /// Enforce TIF-only + 5 MB limit before accepting an image.
+  Future<void> _acceptImage(XFile image) async {
     final name = image.name.toLowerCase();
     if (!name.endsWith('.tif') && !name.endsWith('.tiff')) {
       _showError('Only TIF format images are allowed.');
