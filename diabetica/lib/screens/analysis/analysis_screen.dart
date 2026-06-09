@@ -21,19 +21,86 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   final ImagePicker _picker = ImagePicker();
   bool _isAnalyzing = false;
 
+  // Only TIF images, 5 MB or smaller, are accepted for analysis.
+  static const int _maxImageBytes = 5 * 1024 * 1024; // 5 MB
 
-
-  Future<void> _uploadFromGallery() async {
-    final XFile? image = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 100,
+  /// Bottom sheet with the three image-source choices.
+  Future<void> _showImageSourceSheet() async {
+    if (_isAnalyzing) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: Icon(Icons.folder_open, color: AppTheme.primaryColor),
+              title: const Text('Select from files & gallery'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.camera_alt, color: AppTheme.primaryColor),
+              title: const Text('Take image right now'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.close, color: Colors.redAccent),
+              title: const Text('Cancel'),
+              onTap: () => Navigator.pop(sheetContext),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
     );
+  }
 
-    if (image != null) {
-      setState(() {
-        _selectedImage = image;
-      });
+  /// Pick an image then enforce TIF-only + 5 MB limit before accepting it.
+  Future<void> _pickImage(ImageSource source) async {
+    // No imageQuality: re-encoding would convert the file away from TIF.
+    final XFile? image = await _picker.pickImage(source: source);
+    if (image == null) return;
+
+    final name = image.name.toLowerCase();
+    if (!name.endsWith('.tif') && !name.endsWith('.tiff')) {
+      _showError('Only TIF format images are allowed.');
+      return;
     }
+
+    final int size = await image.length();
+    if (size > _maxImageBytes) {
+      _showError('Image must be 5 MB or smaller.');
+      return;
+    }
+
+    if (mounted) setState(() => _selectedImage = image);
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppTheme.error),
+    );
   }
 
   void _startAnalysis() async {
@@ -132,7 +199,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
               ),
               const SizedBox(height: 30),
               GestureDetector(
-                onTap: _uploadFromGallery,
+                onTap: _showImageSourceSheet,
                 child: Container(
                   width: double.infinity,
                   height: 320,
@@ -218,7 +285,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Tap to open gallery',
+                            'Tap to choose an image (TIF only, max 5 MB)',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppTheme.textLight,
@@ -332,6 +399,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     const SizedBox(height: 14),
                     _buildInstructionItem(
                         'Ensure the retina fills the circular guide'),
+                    const SizedBox(height: 14),
+                    _buildInstructionItem(
+                        'Only TIF format images are accepted'),
+                    const SizedBox(height: 14),
+                    _buildInstructionItem(
+                        'Image size must be 5 MB or smaller'),
                   ],
                 ),
               ),
